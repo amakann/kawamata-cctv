@@ -1,6 +1,7 @@
 const startInput = document.getElementById("startDate");
 const endInput = document.getElementById("endDate");
 const hourButtons = [...document.querySelectorAll("#hourButtons button")];
+const rangeButtons = [...document.querySelectorAll("#rangeButtons button")];
 const resultCount = document.getElementById("resultCount");
 const player = document.getElementById("player");
 const frame = document.getElementById("frame");
@@ -24,6 +25,7 @@ let wheelAccum = 0;
 let showToken = 0;
 let archiveStart = "";
 let archiveEnd = "";
+let selectedRange = "month";
 let loadToken = 0;
 const selectedHours = new Set();
 const preloadCache = new Map();
@@ -56,6 +58,36 @@ function shiftMonths(dateText, deltaMonths) {
 function defaultStartDate(earliest, latest) {
   const monthAgo = shiftMonths(latest, -1);
   return monthAgo < earliest ? earliest : monthAgo;
+}
+
+function shiftDays(dateText, deltaDays) {
+  const date = new Date(`${dateText}T00:00:00`);
+  date.setDate(date.getDate() + deltaDays);
+  return formatDate(date);
+}
+
+function rangeFor(kind) {
+  const end = archiveEnd;
+  if (kind === "day") return { start: end, end };
+  if (kind === "week") {
+    const start = shiftDays(end, -6);
+    return { start: start < archiveStart ? archiveStart : start, end };
+  }
+  return { start: defaultStartDate(archiveStart, end), end };
+}
+
+function syncRangeButtons() {
+  rangeButtons.forEach((button) => {
+    button.classList.toggle("active", button.dataset.range === selectedRange);
+  });
+}
+
+function applySelectedRange() {
+  if (!selectedRange || !archiveEnd) return;
+  const range = rangeFor(selectedRange);
+  startInput.value = range.start;
+  endInput.value = range.end;
+  syncRangeButtons();
 }
 
 function eachDate(start, end) {
@@ -284,6 +316,8 @@ async function refreshImages() {
   resultCount.textContent = "読み込み中...";
   try {
     const previousArchiveEnd = archiveEnd;
+    const previousStart = startInput.value;
+    const previousEnd = endInput.value;
     if (archiveEnd) dayCache.delete(archiveEnd);
     const loaded = await loadRange(startInput.value, endInput.value);
     if (token !== loadToken) return;
@@ -296,8 +330,12 @@ async function refreshImages() {
     endInput.min = archiveStart;
     startInput.max = archiveEnd;
     endInput.max = archiveEnd;
-    if (previousArchiveEnd && endInput.value === previousArchiveEnd && endInput.value < archiveEnd) {
+    if (selectedRange && previousArchiveEnd && previousEnd === previousArchiveEnd) {
+      applySelectedRange();
+    } else if (previousArchiveEnd && previousEnd === previousArchiveEnd && previousEnd < archiveEnd) {
       endInput.value = archiveEnd;
+    }
+    if (startInput.value !== previousStart || endInput.value !== previousEnd) {
       dayCache.delete(archiveEnd);
       images = await loadRange(startInput.value, endInput.value);
       if (token !== loadToken) return;
@@ -320,8 +358,8 @@ async function loadImages() {
     endInput.min = archiveStart;
     startInput.max = archiveEnd;
     endInput.max = archiveEnd;
-    if (!startInput.value) startInput.value = defaultStartDate(archiveStart, archiveEnd);
-    if (!endInput.value) endInput.value = archiveEnd;
+    if (!startInput.value || !endInput.value) applySelectedRange();
+    else syncRangeButtons();
     await refreshImages();
   } catch (error) {
     resultCount.textContent = "0枚";
@@ -346,10 +384,22 @@ hourButtons.forEach((button) => {
   });
 });
 
+rangeButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    selectedRange = button.dataset.range;
+    applySelectedRange();
+    currentName = "";
+    followLatest = true;
+    refreshImages();
+  });
+});
+
 startInput.addEventListener("change", () => {
   if (startInput.value && endInput.value && startInput.value > endInput.value) {
     endInput.value = startInput.value;
   }
+  selectedRange = "";
+  syncRangeButtons();
   currentName = "";
   followLatest = true;
   refreshImages();
@@ -359,6 +409,8 @@ endInput.addEventListener("change", () => {
   if (startInput.value && endInput.value && endInput.value < startInput.value) {
     startInput.value = endInput.value;
   }
+  selectedRange = "";
+  syncRangeButtons();
   currentName = "";
   followLatest = true;
   refreshImages();

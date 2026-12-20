@@ -84,9 +84,26 @@ input[type="date"] {
   cursor: pointer;
 }
 
-.hourButtons button.active {
+.hourButtons button.active,
+.rangeButtons button.active {
   background: var(--accent-strong);
   border-color: var(--accent);
+}
+
+.rangeButtons {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.rangeButtons button {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 10px;
+  height: 32px;
+  cursor: pointer;
 }
 
 .player {
@@ -212,8 +229,12 @@ footer a { color: var(--accent); }
     gap: 8px;
   }
 
+  h1 { order: 1; }
+  .count { order: 2; }
+  .rangeButtons { order: 3; margin-left: auto; }
+
   .filters {
-    order: 3;
+    order: 4;
     flex-basis: 100%;
     flex-wrap: wrap;
   }
