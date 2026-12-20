@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>川俣ライブカメラ タイムライン</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>川俣タイムライン</h1>
+    <div class="filters">
+      <input type="date" id="startDate" aria-label="開始日" />
+      <span class="rangeSep">–</span>
+      <input type="date" id="endDate" aria-label="終了日" />
+      <div class="hourButtons" id="hourButtons">
+        <button type="button" data-hour="0">0時</button>
+        <button type="button" data-hour="6">6時</button>
+        <button type="button" data-hour="12">12時</button>
+        <button type="button" data-hour="18">18時</button>
+      </div>
+    </div>
+    <p class="count" id="resultCount">読み込み中...</p>
+  </header>
+
+  <main class="player" id="player">
+    <div class="stage" id="stage">
+      <img id="frame" alt="" hidden />
+      <p class="empty" id="empty">画像を読み込んでいます。</p>
+    </div>
+    <div class="frameMeta" id="frameMeta">
+      <span id="frameTime">-</span>
+      <span id="frameName">-</span>
+    </div>
+    <div class="scrubber">
+      <input type="range" id="scrubber" min="0" max="0" value="0" step="1" disabled aria-label="画像の切り替え" />
+      <div class="scrubLabels">
+        <span id="scrubStart">-</span>
+        <span id="scrubPos">0 / 0</span>
+        <span id="scrubEnd">-</span>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    画像出典: 栃木県道路管理情報
+    <a href="https://www.kendo.pref.tochigi.lg.jp/roadcctv/" target="_blank" rel="noreferrer">道路ライブカメラ</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
